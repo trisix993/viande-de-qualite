@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Porc de Qualité</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1b5e20">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #f5f5f5; color: #222; }
+    header { background: #1b5e20; color: white; padding: 16px; border-radius: 10px; text-align: center; }
+    .card { background: white; padding: 16px; border-radius: 10px; margin-top: 16px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .badge { display: inline-block; background: #e8f5e9; color: #1b5e20; padding: 4px 8px; border-radius: 5px; font-size: 12px; font-weight: bold; }
+    .input-group { margin: 12px 0; }
+    input[type="number"] { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; margin-top: 5px; }
+    .total { font-size: 18px; font-weight: bold; color: #1b5e20; margin: 10px 0; }
+    .btn { display: block; text-align: center; background: #25D366; color: white; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 10px; border: none; width: 100%; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Porc de Qualité</h1>
+    <p>Porcs sur pied & Vente au kilogramme</p>
+  </header>
+
+  <div class="card">
+    <span class="badge">Vente au détail / Partage</span>
+    <h2>Viande de Porc au Kilogramme</h2>
+    <p>Découpe fraîche sur commande (minimum 2 kg). Idéal pour familles, restaurants ou fêtes.</p>
+    <p><strong>Tarif : <span id="prix-kg">3 500</span> FCFA / kg</strong></p>
+
+    <div class="input-group">
+      <label for="quantite-kg"><strong>Combien de kg voulez-vous ?</strong></label>
+      <input type="number" id="quantite-kg" value="5" min="2" max="100" oninput="calculerTotal()">
+    </div>
+
+    <div class="total">Total estimé : <span id="total-fcfa">17 500</span> FCFA</div>
+
+    <button class="btn" onclick="commanderKilo()">Commander ce poids sur WhatsApp</button>
+  </div>
+
+  <div class="card">
+    <span class="badge">Porc entier</span>
+    <h2>Porc Engraissé (80 - 95 kg vif)</h2>
+    <p>Animal sain, bien nourri, prêt pour abattage ou cérémonie.</p>
+    <p><strong>Prix : 95 000 FCFA</strong></p>
+    <a class="btn" href="https://wa.me/221770000000?text=Bonjour%20Porc%20de%20Qualit%C3%A9,%20je%20souhaite%20reserver%20un%20porc%20entier%20(80-95kg).">Commander sur WhatsApp</a>
+  </div>
+
+  <div class="card">
+    <span class="badge">Gros gabarit</span>
+    <h2>Gros Porc (+100 kg vif)</h2>
+    <p>Format familial élargi ou événement.</p>
+    <p><strong>Prix : 120 000 FCFA</strong></p>
+    <a class="btn" href="https://wa.me/221770000000?text=Bonjour%20Porc%20de%20Qualit%C3%A9,%20je%20souhaite%20reserver%20un%20gros%20porc%20(+100kg).">Commander sur WhatsApp</a>
+  </div>
+
+  <script>
+    const NUMERO_WHATSAPP = "221770000000";
+    const PRIX_PAR_KG = 3500;
+
+    document.getElementById("prix-kg").innerText = PRIX_PAR_KG.toLocaleString("fr-FR");
+
+    function calculerTotal() {
+      let kg = parseFloat(document.getElementById("quantite-kg").value) || 0;
+      let total = kg * PRIX_PAR_KG;
+      document.getElementById("total-fcfa").innerText = total.toLocaleString("fr-FR");
+    }
+
+    function commanderKilo() {
+      let kg = document.getElementById("quantite-kg").value;
+      let total = (kg * PRIX_PAR_KG).toLocaleString("fr-FR");
+      let message = `Bonjour Porc de Qualité, je souhaite commander ${kg} kg de porc (Total estimé : ${total} FCFA).`;
+      let url = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank");
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
