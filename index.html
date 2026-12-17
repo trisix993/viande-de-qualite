@@ -3,81 +3,534 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Porc de Qualité</title>
+  <title>Porc de Qualité - Commande & Livraison Dakar</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.jpg">
   <meta name="theme-color" content="#1b5e20">
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #f5f5f5; color: #222; }
-    header { background: #1b5e20; color: white; padding: 16px; border-radius: 10px; text-align: center; }
-    .card { background: white; padding: 16px; border-radius: 10px; margin-top: 16px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-    .badge { display: inline-block; background: #e8f5e9; color: #1b5e20; padding: 4px 8px; border-radius: 5px; font-size: 12px; font-weight: bold; }
-    .input-group { margin: 12px 0; }
-    input[type="number"] { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; margin-top: 5px; }
-    .total { font-size: 18px; font-weight: bold; color: #1b5e20; margin: 10px 0; }
-    .btn { display: block; text-align: center; background: #25D366; color: white; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 10px; border: none; width: 100%; font-size: 16px; cursor: pointer; }
+    :root {
+      --primary: #1b5e20;
+      --primary-dark: #144618;
+      --bg: #f4f7f4;
+      --card: #ffffff;
+      --text: #222222;
+      --muted: #555555;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 48px; }
+    header {
+      background: var(--primary);
+      color: #fff;
+      text-align: center;
+      padding: 24px 16px;
+    }
+    header h1 { margin: 0; font-size: 1.8rem; }
+    header p { margin: 6px 0 0; opacity: 0.95; font-size: 0.95rem; }
+    .top-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .pill-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: rgba(255,255,255,0.26); }
+    #installBtn { display: none; background: #ffffff; color: var(--primary-dark); border-color: #ffffff; }
+    .banner {
+      background: #e8f5e9;
+      color: var(--primary-dark);
+      text-align: center;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #c8e6c9;
+    }
+    .container { max-width: 720px; margin: 20px auto; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    h2 { margin: 0 0 14px; font-size: 1.2rem; color: var(--primary); }
+    label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 0.9rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 140px; }
+    .btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-pack {
+      background: #ef6c00;
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+    .btn-pack:hover { background: #d85c00; }
+    .btn-wa { background: #25d366; color: #fff; font-size: 1.05rem; }
+    .btn-wa:hover { background: #1ebe5b; }
+    .btn-del {
+      background: #e53935;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      gap: 10px;
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .summary-box {
+      background: #f9fbf9;
+      border: 1px solid #dcedc8;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+    .summary-line { display: flex; justify-content: space-between; margin: 5px 0; gap: 10px; }
+    .free-badge { color: var(--primary); font-weight: 700; }
+    .promo-hint {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: #fff8e1;
+      border-left: 3px solid #ffa000;
+      padding: 7px 10px;
+      border-radius: 4px;
+    }
+    .promo-hint.unlocked {
+      background: #e8f5e9;
+      border-left-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    .total-line { font-size: 1.15rem; font-weight: 700; border-top: 1px solid #ddd; padding-top: 8px; margin-top: 8px; }
+    .empty-msg { color: var(--muted); text-align: center; padding: 12px 0; font-style: italic; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Porc de Qualité</h1>
-    <p>Porcs sur pied & Vente au kilogramme</p>
-  </header>
 
+<header>
+  <h1>Porc de Qualité</h1>
+  <p>100% Frais • Élevage Naturel • 3 500 FCFA / kg</p>
+  <div class="top-actions">
+    <button id="installBtn" class="pill-btn">Installer l'application</button>
+    <button class="pill-btn" onclick="shareSite()">Partager le site</button>
+  </div>
+</header>
+
+<div class="banner">
+  Livraison partout à Dakar • <strong>GRATUITE dès plus de 6 kg</strong> commandés !
+</div>
+
+<div class="container">
+
+  <!-- Ajout au kilo -->
   <div class="card">
-    <span class="badge">Vente au détail / Partage</span>
-    <h2>Viande de Porc au Kilogramme</h2>
-    <p>Découpe fraîche sur commande (minimum 2 kg). Idéal pour familles, restaurants ou fêtes.</p>
-    <p><strong>Tarif : <span id="prix-kg">3 500</span> FCFA / kg</strong></p>
+    <h2>1. Ajouter de la viande au kilo (3 500 FCFA / kg)</h2>
+    <div class="row">
+      <div>
+        <label for="cut">Type de morceau</label>
+        <select id="cut">
+          <option value="Viande fraîche (Mélange)">Viande fraîche (Mélange)</option>
+          <option value="Côtes / Travers">Côtes / Travers</option>
+          <option value="Épaule / Rôti">Épaule / Rôti</option>
+          <option value="Poitrine">Poitrine</option>
+          <option value="Jambon frais">Jambon frais</option>
+          <option value="Pieds / Abats">Pieds / Abats</option>
+        </select>
+      </div>
+      <div>
+        <label for="kg">Quantité (kg)</label>
+        <input type="number" id="kg" min="0.5" step="0.5" value="2">
+      </div>
+    </div>
+    <button class="btn" onclick="addMeat()">+ Ajouter au panier</button>
+    <button class="btn btn-pack" onclick="addPack7Kg()">+ Pack 7 kg (24 500 FCFA) — Livraison Dakar offerte</button>
+  </div>
 
-    <div class="input-group">
-      <label for="quantite-kg"><strong>Combien de kg voulez-vous ?</strong></label>
-      <input type="number" id="quantite-kg" value="5" min="2" max="100" oninput="calculerTotal()">
+  <!-- Ajout porc entier -->
+  <div class="card">
+    <h2>2. Ou ajouter un porc entier</h2>
+    <div class="row">
+      <div>
+        <label for="wholeType">Format souhaité</label>
+        <select id="wholeType">
+          <option value="Porc entier (sur devis)">Porc entier (prix selon poids)</option>
+          <option value="Demi-porc (sur devis)">Demi-porc (prix selon poids)</option>
+        </select>
+      </div>
+      <div>
+        <label for="wholeQty">Nombre</label>
+        <input type="number" id="wholeQty" min="1" step="1" value="1">
+      </div>
+    </div>
+    <button class="btn" onclick="addWhole()">+ Ajouter au panier</button>
+  </div>
+
+  <!-- Panier -->
+  <div class="card">
+    <h2>Votre panier (<span id="cartCount">0</span>)</h2>
+    <div id="cartItems">
+      <div class="empty-msg">Votre panier est vide. Ajoutez un article ci-dessus.</div>
     </div>
 
-    <div class="total">Total estimé : <span id="total-fcfa">17 500</span> FCFA</div>
-
-    <button class="btn" onclick="commanderKilo()">Commander ce poids sur WhatsApp</button>
+    <div class="summary-box">
+      <div class="summary-line">
+        <span>Poids total (détail) :</span>
+        <strong id="totalKg">0 kg</strong>
+      </div>
+      <div class="summary-line">
+        <span>Livraison Dakar :</span>
+        <span id="deliveryStatus">Gratuite dès +6 kg</span>
+      </div>
+      <div id="promoHint" class="promo-hint">
+        Astuce : commandez plus de 6 kg pour bénéficier de la livraison gratuite à Dakar.
+      </div>
+      <div class="summary-line total-line">
+        <span>Total estimé :</span>
+        <span id="totalPrice">0 FCFA</span>
+      </div>
+    </div>
   </div>
 
+  <!-- Livraison -->
   <div class="card">
-    <span class="badge">Porc entier</span>
-    <h2>Porc Engraissé (80 - 95 kg vif)</h2>
-    <p>Animal sain, bien nourri, prêt pour abattage ou cérémonie.</p>
-    <p><strong>Prix : 95 000 FCFA</strong></p>
-    <a class="btn" href="https://wa.me/221756575456?text=Bonjour%20Porc%20de%20Qualit%C3%A9,%20je%20souhaite%20reserver%20un%20porc%20entier%20(80-95kg).">Commander sur WhatsApp</a>
+    <h2>3. Informations de livraison (Dakar)</h2>
+    <label for="clientName">Votre nom</label>
+    <input type="text" id="clientName" placeholder="Ex : Jean Mendy">
+
+    <div class="row">
+      <div>
+        <label for="deliveryDate">Date de livraison souhaitée</label>
+        <input type="date" id="deliveryDate">
+      </div>
+      <div>
+        <label for="timeSlot">Créneau horaire</label>
+        <select id="timeSlot">
+          <option value="Matin (8h - 12h)">Matin (8h - 12h)</option>
+          <option value="Après-midi (12h - 17h)">Après-midi (12h - 17h)</option>
+          <option value="Soir (17h - 21h)">Soir (17h - 21h)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="deliveryZone">Zone / Commune à Dakar</label>
+        <select id="deliveryZone">
+          <option value="Dakar Plateau / Médina">Dakar Plateau / Médina</option>
+          <option value="Almadies / Ngor / Yoff / Ouakam">Almadies / Ngor / Yoff / Ouakam</option>
+          <option value="Sacré-Cœur / Mermoz / Liberté">Sacré-Cœur / Mermoz / Liberté</option>
+          <option value="Parcelles Assainies / Grand Yoff">Parcelles Assainies / Grand Yoff</option>
+          <option value="Pikine / Guédiawaye">Pikine / Guédiawaye</option>
+          <option value="Keur Massar / Tivaouane Peulh / Lac Rose">Keur Massar / Tivaouane Peulh / Lac Rose</option>
+          <option value="Rufisque / Diamniadio">Rufisque / Diamniadio</option>
+          <option value="Autre quartier de Dakar">Autre quartier de Dakar</option>
+        </select>
+      </div>
+      <div>
+        <label for="paymentMethod">Mode de règlement</label>
+        <select id="paymentMethod">
+          <option value="Paiement à la livraison">Paiement à la livraison</option>
+          <option value="Wave">Wave</option>
+          <option value="Orange Money">Orange Money</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="address">Adresse précise / Point de repère</label>
+    <textarea id="address" rows="2" placeholder="Ex : Près de la station Total, immeuble bleu..."></textarea>
+
+    <button class="btn btn-wa" onclick="sendWhatsApp()">Commander sur WhatsApp</button>
   </div>
 
-  <div class="card">
-    <span class="badge">Gros gabarit</span>
-    <h2>Gros Porc (+100 kg vif)</h2>
-    <p>Format familial élargi ou événement.</p>
-    <p><strong>Prix : 120 000 FCFA</strong></p>
-    <a class="btn" href="https://wa.me/221756575456?text=Bonjour%20Porc%20de%20Qualit%C3%A9,%20je%20souhaite%20reserver%20un%20gros%20porc%20(+100kg).">Commander sur WhatsApp</a>
-  </div>
+</div>
 
-  <script>
-    const NUMERO_WHATSAPP = "221756575456";
-    const PRIX_PAR_KG = 3500;
+<script>
+  // ⚠️ REMPLACEZ PAR VOTRE VRAI NUMÉRO WHATSAPP (12 chiffres, sans + ni espaces)
+  const WHATSAPP_NUMBER = "221756575456";
+  const PRICE_PER_KG = 3500;
+  const STORAGE_KEY = "porc_qualite_state_v1";
 
-    document.getElementById("prix-kg").innerText = PRIX_PAR_KG.toLocaleString("fr-FR");
+  let cart = [];
+  let deferredPrompt = null;
 
-    function calculerTotal() {
-      let kg = parseFloat(document.getElementById("quantite-kg").value) || 0;
-      let total = kg * PRIX_PAR_KG;
-      document.getElementById("total-fcfa").innerText = total.toLocaleString("fr-FR");
+  const dateInput = document.getElementById("deliveryDate");
+  dateInput.min = new Date().toISOString().split("T")[0];
+
+  function saveState() {
+    const state = {
+      cart,
+      clientName: document.getElementById("clientName").value,
+      deliveryDate: document.getElementById("deliveryDate").value,
+      timeSlot: document.getElementById("timeSlot").value,
+      deliveryZone: document.getElementById("deliveryZone").value,
+      paymentMethod: document.getElementById("paymentMethod").value,
+      address: document.getElementById("address").value
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const state = JSON.parse(raw);
+      if (Array.isArray(state.cart)) cart = state.cart;
+      if (state.clientName) document.getElementById("clientName").value = state.clientName;
+      if (state.deliveryDate) document.getElementById("deliveryDate").value = state.deliveryDate;
+      if (state.timeSlot) document.getElementById("timeSlot").value = state.timeSlot;
+      if (state.deliveryZone) document.getElementById("deliveryZone").value = state.deliveryZone;
+      if (state.paymentMethod) document.getElementById("paymentMethod").value = state.paymentMethod;
+      if (state.address) document.getElementById("address").value = state.address;
+    } catch (e) {
+      console.warn("Impossible de charger la sauvegarde locale.");
+    }
+  }
+
+  ["clientName", "deliveryDate", "timeSlot", "deliveryZone", "paymentMethod", "address"].forEach(id => {
+    document.getElementById(id).addEventListener("input", saveState);
+    document.getElementById(id).addEventListener("change", saveState);
+  });
+
+  function addMeat() {
+    const cut = document.getElementById("cut").value;
+    const kg = parseFloat(document.getElementById("kg").value);
+    if (!kg || kg <= 0) {
+      alert("Veuillez entrer un poids valide.");
+      return;
+    }
+    cart.push({
+      type: "meat",
+      label: cut,
+      qty: kg,
+      unit: "kg",
+      price: kg * PRICE_PER_KG
+    });
+    renderCart();
+  }
+
+  function addPack7Kg() {
+    cart.push({
+      type: "meat",
+      label: "Pack Familial 7 kg (Viande fraîche)",
+      qty: 7,
+      unit: "kg",
+      price: 7 * PRICE_PER_KG
+    });
+    renderCart();
+  }
+
+  function addWhole() {
+    const label = document.getElementById("wholeType").value;
+    const qty = parseInt(document.getElementById("wholeQty").value, 10);
+    if (!qty || qty <= 0) {
+      alert("Veuillez entrer une quantité valide.");
+      return;
+    }
+    cart.push({
+      type: "whole",
+      label: label,
+      qty: qty,
+      unit: qty > 1 ? "pièces" : "pièce",
+      price: 0
+    });
+    renderCart();
+  }
+
+  function removeItem(index) {
+    cart.splice(index, 1);
+    renderCart();
+  }
+
+  function renderCart() {
+    const container = document.getElementById("cartItems");
+    document.getElementById("cartCount").textContent = cart.length;
+
+    const deliveryEl = document.getElementById("deliveryStatus");
+    const hintEl = document.getElementById("promoHint");
+
+    if (cart.length === 0) {
+      container.innerHTML = '<div class="empty-msg">Votre panier est vide. Ajoutez un article ci-dessus.</div>';
+      document.getElementById("totalKg").textContent = "0 kg";
+      document.getElementById("totalPrice").textContent = "0 FCFA";
+      deliveryEl.innerHTML = "Gratuite dès +6 kg";
+      hintEl.className = "promo-hint";
+      hintEl.textContent = "Astuce : commandez plus de 6 kg pour bénéficier de la livraison gratuite à Dakar.";
+      saveState();
+      return;
     }
 
-    function commanderKilo() {
-      let kg = document.getElementById("quantite-kg").value;
-      let total = (kg * PRIX_PAR_KG).toLocaleString("fr-FR");
-      let message = `Bonjour Porc de Qualité, je souhaite commander ${kg} kg de porc (Total estimé : ${total} FCFA).`;
-      let url = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(message)}`;
-      window.open(url, "_blank");
+    let html = "";
+    let totalKg = 0;
+    let totalPrice = 0;
+    let hasWhole = false;
+
+    cart.forEach((item, index) => {
+      if (item.type === "meat") {
+        totalKg += item.qty;
+        totalPrice += item.price;
+      } else {
+        hasWhole = true;
+      }
+      const priceText = item.type === "meat"
+        ? item.price.toLocaleString("fr-FR") + " FCFA"
+        : "Sur devis";
+
+      html += `
+        <div class="cart-item">
+          <div>
+            <strong>${item.label}</strong><br>
+            <small>${item.qty} ${item.unit} • ${priceText}</small>
+          </div>
+          <button class="btn-del" onclick="removeItem(${index})">Retirer</button>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+    document.getElementById("totalKg").textContent = totalKg + " kg";
+
+    if (totalKg > 6 || hasWhole) {
+      deliveryEl.innerHTML = '<span class="free-badge">GRATUITE (Dakar)</span>';
+      hintEl.className = "promo-hint unlocked";
+      hintEl.textContent = "Livraison gratuite débloquée sur tout Dakar !";
+    } else {
+      const needed = (6.5 - totalKg).toFixed(1).replace(".", ",");
+      deliveryEl.textContent = "À confirmer (gratuite au-delà de 6 kg)";
+      hintEl.className = "promo-hint";
+      hintEl.textContent = `Ajoutez encore environ ${needed} kg (pour dépasser 6 kg) afin d'obtenir la livraison gratuite à Dakar.`;
     }
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+    document.getElementById("totalPrice").textContent =
+      totalPrice.toLocaleString("fr-FR") + " FCFA" + (hasWhole ? " + devis" : "");
+
+    saveState();
+  }
+
+  function sendWhatsApp() {
+    if (cart.length === 0) {
+      alert("Votre panier est vide. Ajoutez au moins un article.");
+      return;
     }
-  </script>
+    const name = document.getElementById("clientName").value.trim() || "Client";
+    const date = document.getElementById("deliveryDate").value;
+    const slot = document.getElementById("timeSlot").value;
+    const zone = document.getElementById("deliveryZone").value;
+    const payment = document.getElementById("paymentMethod").value;
+    const address = document.getElementById("address").value.trim();
+
+    if (!date) {
+      alert("Veuillez choisir une date de livraison.");
+      return;
+    }
+
+    let totalKg = 0;
+    let totalPrice = 0;
+    let hasWhole = false;
+    let lines = "";
+
+    cart.forEach(item => {
+      if (item.type === "meat") {
+        totalKg += item.qty;
+        totalPrice += item.price;
+        lines += `- ${item.label} : ${item.qty} kg (${item.price.toLocaleString("fr-FR")} FCFA)\n`;
+      } else {
+        hasWhole = true;
+        lines += `- ${item.label} : ${item.qty} ${item.unit} (sur devis)\n`;
+      }
+    });
+
+    const livraisonText = (totalKg > 6 || hasWhole)
+      ? "GRATUITE (commande > 6 kg)"
+      : "À confirmer selon la zone";
+
+    const msg =
+      `Bonjour Porc de Qualité !\n` +
+      `Nouvelle commande de *${name}* :\n\n` +
+      `*Articles :*\n${lines}\n` +
+      `*Poids total (détail) :* ${totalKg} kg\n` +
+      `*Livraison Dakar :* ${livraisonText}\n` +
+      `*Date souhaitée :* ${date} (${slot})\n` +
+      `*Zone :* ${zone}\n` +
+      (address ? `*Adresse :* ${address}\n` : "") +
+      `*Règlement :* ${payment}\n` +
+      `\n*Total estimé :* ${totalPrice.toLocaleString("fr-FR")} FCFA${hasWhole ? " + devis" : ""}`;
+
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  }
+
+  function shareSite() {
+    const shareData = {
+      title: "Porc de Qualité - Dakar",
+      text: "Commandez du porc frais à 3 500 FCFA/kg avec livraison à Dakar (gratuite dès +6 kg) :",
+      url: window.location.href
+    };
+    if (navigator.share) {
+      navigator.share(shareData).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert("Lien copié ! Vous pouvez le coller sur WhatsApp.");
+      });
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("installBtn").style.display = "inline-block";
+  });
+
+  document.getElementById("installBtn").addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById("installBtn").style.display = "none";
+  });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
+
+  loadState();
+  renderCart();
+</script>
+
 </body>
 </html>
