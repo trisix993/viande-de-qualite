@@ -250,16 +250,28 @@
 
     <div class="row">
       <div>
-        <label for="deliveryZone">Zone / Commune à Dakar</label>
+        <label for="deliveryZone">Zone / Localité fixe</label>
         <select id="deliveryZone">
-          <option value="Dakar Plateau / Médina">Dakar Plateau / Médina</option>
-          <option value="Almadies / Ngor / Yoff / Ouakam">Almadies / Ngor / Yoff / Ouakam</option>
-          <option value="Sacré-Cœur / Mermoz / Liberté">Sacré-Cœur / Mermoz / Liberté</option>
-          <option value="Parcelles Assainies / Grand Yoff">Parcelles Assainies / Grand Yoff</option>
-          <option value="Pikine / Guédiawaye">Pikine / Guédiawaye</option>
-          <option value="Keur Massar / Tivaouane Peulh / Lac Rose">Keur Massar / Tivaouane Peulh / Lac Rose</option>
-          <option value="Rufisque / Diamniadio">Rufisque / Diamniadio</option>
-          <option value="Autre quartier de Dakar">Autre quartier de Dakar</option>
+          <option value="Keur Massar">Keur Massar</option>
+          <option value="Malika">Malika</option>
+          <option value="Tivaouane Peulh">Tivaouane Peulh</option>
+          <option value="Lac Rose">Lac Rose</option>
+          <option value="Plateau">Plateau</option>
+          <option value="Médina">Médina</option>
+          <option value="Almadies">Almadies</option>
+          <option value="Ngor">Ngor</option>
+          <option value="Yoff">Yoff</option>
+          <option value="Ouakam">Ouakam</option>
+          <option value="Sacré-Cœur">Sacré-Cœur</option>
+          <option value="Mermoz">Mermoz</option>
+          <option value="Liberté">Liberté</option>
+          <option value="Parcelles Assainies">Parcelles Assainies</option>
+          <option value="Grand Yoff">Grand Yoff</option>
+          <option value="Pikine">Pikine</option>
+          <option value="Guédiawaye">Guédiawaye</option>
+          <option value="Rufisque">Rufisque</option>
+          <option value="Diamniadio">Diamniadio</option>
+          <option value="Autre localité">Autre localité</option>
         </select>
       </div>
       <div>
@@ -284,7 +296,7 @@
   // ⚠️ REMPLACEZ PAR VOTRE VRAI NUMÉRO WHATSAPP (12 chiffres, sans + ni espaces)
   const WHATSAPP_NUMBER = "221774188569";
   const PRICE_PER_KG = 3500;
-  const STORAGE_KEY = "porc_qualite_state_v1";
+  const STORAGE_KEY = "porc_qualite_state_v2";
 
   let cart = [];
   let deferredPrompt = null;
@@ -314,7 +326,11 @@
       if (state.clientName) document.getElementById("clientName").value = state.clientName;
       if (state.deliveryDate) document.getElementById("deliveryDate").value = state.deliveryDate;
       if (state.timeSlot) document.getElementById("timeSlot").value = state.timeSlot;
-      if (state.deliveryZone) document.getElementById("deliveryZone").value = state.deliveryZone;
+      if (state.deliveryZone) {
+        const zoneSelect = document.getElementById("deliveryZone");
+        const exists = Array.from(zoneSelect.options).some(opt => opt.value === state.deliveryZone);
+        if (exists) zoneSelect.value = state.deliveryZone;
+      }
       if (state.paymentMethod) document.getElementById("paymentMethod").value = state.paymentMethod;
       if (state.address) document.getElementById("address").value = state.address;
     } catch (e) {
@@ -534,3 +550,5 @@
 
 </body>
 </html>
+
+   
